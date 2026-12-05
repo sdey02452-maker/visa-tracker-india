@@ -21,94 +21,15 @@
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
 }
 
-/* Slot Hunter style layout with a pure-black dark mode (user
-   instruction, 2026-12-05): the dark theme is based on pure black
-   #000000 with near-black cards. A light mode is added alongside
-   it: the header Light/Dark toggle sets data-theme on <html> and
-   the choice is saved in the visitor's browser. Generous rounded
-   corners (24px cards, pill buttons/inputs) hold in both modes.
-   DIMMED PASS (user instruction, 2026-12-05: "brightness komao,
-   chokhe lage"): BOTH themes were made much softer — the earlier
-   neon mint (#2dff8f / #17c964) and pure-white text hurt the eyes.
-   Text is now a soft off-white, accents are a muted sage-emerald,
-   glows and focus halos are turned well down, and light mode sits
-   on a dim grey-green ground with off-white cards instead of
-   bright white. Contrast is lowered everywhere while every label
-   stays clearly readable.
-   BRIGHTNESS BUMP (user instruction, 2026-12-05: "ar ektu baraw
-   brightness beshi kome gache"): the dimmed pass went too far, so
-   both themes were lifted one step back up — brighter text, dim
-   text, surfaces, borders and accents in dark mode, and a lighter
-   ground/cards with a slightly stronger emerald in light mode —
-   still well below the old neon levels. */
-:root, :root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #000000;
-  --bg-deep: #000000;
-  --surface: #0a0a0a;
-  --surface-alt: #0f0f0f;
-  --surface-raised: #171717;
-  --text: #dde3dd;
-  --dim: #9aa39a;
-  --dim-2: #747b74;
-  --border: #242424;
-  --border-strong: #333333;
-  --accent: #38b06a;
-  --accent-bright: #7cc894;
-  --accent-hover: #46bd76;
-  --accent-deep: #2a8a55;
-  --accent-soft: #0c2818;
-  --accent-border: #255c3d;
-  --blue: #38b06a;
-  --blue-deep: #2a8a55;
-  --blue-hover: #46bd76;
-  --blue-soft: #0c2818;
-  --blue-border: #255c3d;
-  --gold: #d0a94e;
-  --gold-bright: #e8c97a;
-  --gold-soft: rgba(208,169,78,0.12);
-  --gold-border: rgba(208,169,78,0.45);
-  --gold-text: #ddc68c;
-  --danger: #e08a8a;
-  --danger-text: #eab2b2;
-  --radius: 20px;
-  --input-bg: #090909;
-  --input-bg-hover: #0e0e0e;
-  --input-bg-focus: #0b0b0b;
-  --input-placeholder: #6d726d;
-  --input-shadow: inset 0 2px 10px rgba(0,0,0,0.55);
-  --input-focus-shadow: 0 0 0 1px rgba(124,200,148,0.22), 0 0 16px -6px rgba(56,176,106,0.35);
-  --focus-ring: rgba(56,176,106,0.2);
-  /* Secondary buttons in dark mode: dark fill with a muted emerald
-     border and soft emerald text — the same dark-button family as
-     everywhere else on the page, kept clearly visible on the
-     pure-black ground, never blacked out, but dimmed with the rest
-     of the theme so it no longer glares. */
-  --btn-dark-bg: #0d1d15;
-  --btn-dark-bg-hover: #12291e;
-  --btn-dark-bg-active: #091710;
-  --btn-dark-border: #2f6647;
-  --btn-dark-border-hover: #3f8560;
-  --btn-dark-text: #7cc894;
-  --card-grad-1: #0b0b0b;
-  --card-grad-2: #030303;
-  --card-shadow: 0 30px 70px -24px rgba(0,0,0,0.95), 0 0 0 1px rgba(124,200,148,0.04), 0 0 44px -30px rgba(56,176,106,0.22), inset 0 1px 0 rgba(255,255,255,0.04);
-  --modal-shadow: 0 40px 80px -20px rgba(0,0,0,0.95);
-  --hover-lift-bg: #0e0e0e;
-  --space-surface: var(--surface);
-  --space-surface-alt: var(--surface-alt);
-  --space-muted: var(--dim);
-  --space-border: var(--border);
-  --space-accent: var(--accent);
-}
-
-/* Light mode — DIMMED (user instruction, 2026-12-05): the old
-   bright mint-white ground and pure-white cards hurt the eyes, so
-   light mode now sits on a muted grey-green ground with soft
-   off-white (never pure white) cards and inputs, gentler emerald
-   accents and lower contrast, while text stays deep enough to
-   read easily. */
-:root[data-theme="light"] {
+/* LIGHT-ONLY (user instruction, 2026-12-05: "dark mode delete kore
+   dio, only light thakbo"): dark mode is removed — the site is always
+   light. The single :root block below carries the light tokens
+   (soft mint-white look: muted grey-green ground #d8e4d9, off-white
+   cards, deep emerald accents, gold highlights, generous 24px
+   rounded corners). The old pure-black dark tokens and the header
+   Light/Dark toggle are gone; any theme choice saved in the
+   browser before this change is ignored and cleared by App.tsx. */
+:root {
   color-scheme: light;
   --bg: #d8e4d9;
   --bg-deep: #c9d8ca;
@@ -257,13 +178,11 @@
 :root[data-theme="light"] .ripple-ink {
   background: radial-gradient(circle, rgba(47,138,85,.22) 0%, rgba(124,200,148,.18) 35%, transparent 68%);
 }
-/* Secondary button — the dark-button family: in dark mode a very
-   dark green-black fill, a thin muted emerald border and soft
-   emerald text (the --btn-dark-text token), clearly visible on
-   pure black; in light mode the same family uses an off-white
-   fill with a muted emerald border and deep emerald text. The
-   main Check Status button is the muted-mint .btn-premium,
-   identical in both modes. All dimmed in the 2026-12-05 pass. */
+/* Secondary button (class name kept from the earlier dark-button
+   family; LIGHT-ONLY now): an off-white fill with a muted emerald
+   border and deep emerald text (the --btn-dark-text token). The
+   main Check Status button is the muted-mint .btn-premium. All
+   dimmed in the 2026-12-05 pass. */
 .btn-dark {
   background: var(--btn-dark-bg) !important;
   border: 1px solid var(--btn-dark-border) !important;
@@ -336,7 +255,7 @@
 @media (prefers-reduced-motion: reduce){ .step-shimmer::after{ animation:none } .stagger > *{ animation:none } }
 /* Cursor glow — small and subtle (user instruction, 2026-12-05): a
    tight soft emerald halo right around the cursor only, ~180px across,
-   low opacity, in both dark and light mode. */
+   low opacity. */
 .cursor-glow {
   position: fixed; left: 0; top: 0; width: 180px; height: 180px; margin: -90px 0 0 -90px;
   border-radius: 9999px; pointer-events: none; z-index: 1; opacity: 0;
