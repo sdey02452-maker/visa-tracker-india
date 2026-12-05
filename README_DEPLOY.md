@@ -68,13 +68,22 @@ DATABASE_URL="postgresql://..." npm run migrate
 ## 2. Worker (Render free tier — see worker/README.md)
 
 1. Render → New **Web Service** from the repo, Build Command
-   `npm install && npm run build:worker`, Start Command
-   `npm run worker`. (Or use the Dockerfile in worker/README.md
-   on Fly.io — it installs Playwright Chromium.)
+   `npm install && npx playwright install chromium && npm run build:worker`,
+   Start Command `npx playwright install chromium && npm run worker`
+   (Chromium must be installed at start time — a build-time install
+   does not survive to runtime on Render). (Or use the Dockerfile in
+   worker/README.md on Fly.io — it installs Playwright Chromium.)
 2. Env: `WORKER_SECRET` — pick a long random value; set the SAME
    value on Vercel.
 3. Copy the service URL → API env `FETCH_WORKER_URL`
    (e.g. `https://visa-tracker-worker.onrender.com`).
+
+Portal selectors (verified against the live pages 2026-12-05):
+the Visa form is only served after a session visit to
+`/visa/index.html`, and neither portal uses `<label>`/placeholder
+attributes — fields are found by id/name (`#application_id`,
+`#passport_no`, `#captcha`, `input[name="appref1"]`,
+`#captcha-form`, `img#capt`, `img#captcha`). See `worker/src/portals.ts`.
 
 Free-tier note: Render's free service sleeps after 15 min idle —
 the first check after sleep takes ~1 min to wake. Fly.io keeps a
