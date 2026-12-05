@@ -18,7 +18,16 @@ https://github.com/sdey02452-maker/visa-tracker-india
 UI is unchanged: round premium dark emerald + gold, Fraunces
 headings, header "Indian Visa Tracker" only, 2-page flow, Recent
 Searches overlay, eye toggles inside the inputs, live-only results,
-theme-aware dark/light Save Status Image PNG.
+light-only Save Status Image PNG.
+
+> **LIGHT-ONLY (2026-12-05, user request: "dark mode delete kore
+> dio, only light thakbo"):** dark mode is fully removed — no
+> Light/Dark toggle in the header, the `:root` tokens in
+> `client/src/theme.css` are the light tokens only, `App.tsx`
+> forces `data-theme="light"` and clears any theme choice saved in
+> the browser before this change, and the Save Status Image PNG is
+> always the light image. The light look itself is unchanged
+> (soft mint-white, muted grey-green ground, emerald + gold).
 
 ## Architecture
 
