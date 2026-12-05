@@ -20,9 +20,35 @@
  *  - If BOTH block, return ok: false with the reason — never invent
  *    a status, name or delivery value.
  *
- *  Selectors are written defensively (label / placeholder / nearby
- *  text) because the portals' markup changes: if a selector is not
- *  found the attempt fails as "blocked" rather than guessing. */
+ *  REAL MARKUP (verified against the live pages 2026-12-05 — do not
+ *  "simplify" back to getByLabel: neither portal uses <label>
+ *  elements or placeholders on its form fields, so label/placeholder
+ *  lookups always fail):
+ *  - Visa: a plain GET of StatusEnquiry 302-redirects to
+ *    /visa/index.html (the homepage). The real form appears only
+ *    after a session is established — visit index.html first
+ *    (cookies), then StatusEnquiry with a Referer of index.html.
+ *    The form is <form action="StatusEnquiry" method="POST"> with
+ *    <input name="filerfno" id="application_id" maxlength="12">,
+ *    <input name="passport_number" id="passport_no" maxlength="14">,
+ *    <input name="captcha" id="captcha" maxlength="6">, captcha
+ *    image <img src="captcha" id="capt">, submit
+ *    <input type="submit" value="Check Status"> and a hidden
+ *    "token" field (submitted automatically by the browser).
+ *    The "Application Id" / "Passport No" texts are plain <div>s,
+ *    not labels.
+ *  - Passtrack: <form name="frm_dhaka" id="search_data" method="post">
+ *    with <input name="appref1" type="text" required> (no id, no
+ *    placeholder), <input name="captcha" id="captcha-form" required>,
+ *    captcha image <img src="captcha.php" id="captcha"> and
+ *    <input type="submit" value="Submit">. The "Web file Number *"
+ *    text is plain text, not a label. (The page also has an unrelated
+ *    top search box with placeholder "Search Here" — never fill the
+ *    first text input on the page.)
+ *
+ *  Selectors therefore try id/name attributes first, then label /
+ *  placeholder as a fallback: if no selector matches, the attempt
+ *  fails as "blocked" rather than guessing. */
 import { chromium, type Browser, type Page } from "playwright";
 import { ocrCaptcha } from "./ocr.js";
 /** Result posted back to /api/save-portal-result. Mirrors
@@ -54,6 +80,7 @@ export interface FetchInput {
   recordId: number;
 }
 
+const VISA_INDEX_URL = "https://indianvisaonline.gov.in/visa/index.html";
 const VISA_URL = "https://indianvisaonline.gov.in/visa/StatusEnquiry";
 const PASSTRACK_URL = "https://passtrack.net/regular_passport.php";
 const MAX_ATTEMPTS = 3;
@@ -140,9 +167,23 @@ export function parsePasstrack(text: string): {
   return { applicantName, ivacDelivery, completedSteps, stepDates, lastStepInfo };
 }
 
-async function solveCaptcha(page: Page): Promise<string> {
-  // The captcha image sits next to the captcha input on both portals.
-  const img = page.locator("img").filter({ hasNot: page.locator("img[src*='logo']") }).first();
+/** OCR the captcha image. Tries the given image selectors first
+ *  (the portals' captcha <img> ids), then any non-logo image.
+ *  Returns "" when nothing readable is found. */
+async function solveCaptcha(page: Page, selectors: string[] = []): Promise<string> {
+  for (const selector of selectors) {
+    const img = page.locator(selector).first();
+    if ((await img.count()) === 0) continue;
+    const shot = await img.screenshot().catch(() => null);
+    if (!shot) continue;
+    const text = await ocrCaptcha(shot);
+    if (text) return text;
+  }
+  // Generic fallback: first image that is not a logo/banner.
+  const img = page
+    .locator("img")
+    .filter({ hasNot: page.locator("img[src*='logo'], img[src*='banner']") })
+    .first();
   const box = await img.screenshot().catch(() => null);
   if (!box) return "";
   return ocrCaptcha(box);
@@ -170,7 +211,39 @@ async function fillByPlaceholder(
   return true;
 }
 
+/** Fill the first visible, enabled text input matching any of the
+ *  given CSS selectors (tried in order). This is the primary way to
+ *  fill the portals' fields: their inputs are identified by id/name
+ *  attributes, not by <label> or placeholder. */
+async function fillByCss(
+  page: Page,
+  selectors: string[],
+  value: string,
+): Promise<boolean> {
+  for (const selector of selectors) {
+    const field = page.locator(selector).first();
+    if ((await field.count()) === 0) continue;
+    if (!(await field.isVisible().catch(() => false))) continue;
+    if (!(await field.isEnabled().catch(() => false))) continue;
+    await field.fill(value);
+    return true;
+  }
+  return false;
+}
+
+/** Click the portal's submit control: first an
+ *  <input type="submit"> whose value matches, then a button with
+ *  that accessible name, then Enter as a last resort. */
 async function submitForm(page: Page, button: RegExp): Promise<void> {
+  const submits = page.locator('input[type="submit"]');
+  const count = await submits.count();
+  for (let i = 0; i < count; i++) {
+    const value = (await submits.nth(i).getAttribute("value")) ?? "";
+    if (button.test(value)) {
+      await submits.nth(i).click();
+      return;
+    }
+  }
   const btn = page.getByRole("button", { name: button }).first();
   if ((await btn.count()) > 0) {
     await btn.click();
@@ -185,19 +258,28 @@ async function fetchVisa(
   passportNo: string,
 ): Promise<{ visaStatus?: string; details: ReturnType<typeof parseVisaDetails> }> {
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    // A plain GET of StatusEnquiry 302-redirects to the homepage:
+    // the enquiry form is only served once a session exists, so
+    // visit the index page first (sets the session cookies), then
+    // open StatusEnquiry with the index as Referer.
+    await page.goto(VISA_INDEX_URL, { timeout: NAV_TIMEOUT, waitUntil: "domcontentloaded" });
+    await page.setExtraHTTPHeaders({ Referer: VISA_INDEX_URL });
     await page.goto(VISA_URL, { timeout: NAV_TIMEOUT, waitUntil: "domcontentloaded" });
     const filledId =
+      (await fillByCss(page, ["#application_id", 'input[name="filerfno"]'], appId)) ||
       (await fillByLabel(page, /Application Id/i, appId)) ||
       (await fillByPlaceholder(page, /Application/i, appId));
     const filledPass =
+      (await fillByCss(page, ["#passport_no", 'input[name="passport_number"]'], passportNo)) ||
       (await fillByLabel(page, /Passport No/i, passportNo)) ||
       (await fillByPlaceholder(page, /Passport/i, passportNo));
     if (!filledId || !filledPass) {
       throw new Error("Visa portal form not found — page may have changed or blocked the visit.");
     }
-    const captcha = await solveCaptcha(page);
+    const captcha = await solveCaptcha(page, ["#capt", 'img[src="captcha"]', 'img[src*="captcha"]']);
     if (!captcha) continue; // unreadable captcha — reload for a fresh one
     const captchaFilled =
+      (await fillByCss(page, ["#captcha", 'input[name="captcha"]'], captcha)) ||
       (await fillByLabel(page, /above text|enter.*text|captcha/i, captcha)) ||
       (await fillByPlaceholder(page, /text|code|captcha/i, captcha));
     if (!captchaFilled) continue;
@@ -222,16 +304,27 @@ async function fetchPasstrack(
   appId: string,
 ): Promise<ReturnType<typeof parsePasstrack>> {
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    await page.setExtraHTTPHeaders({ Referer: PASSTRACK_URL });
     await page.goto(PASSTRACK_URL, { timeout: NAV_TIMEOUT, waitUntil: "domcontentloaded" });
+    // The web-file input has no id, label or placeholder — it is
+    // identified by name="appref1" inside form#search_data. Never
+    // fill "the first text input": the page has an unrelated top
+    // search box (placeholder "Search Here").
     const filled =
+      (await fillByCss(
+        page,
+        ['#search_data input[name="appref1"]', 'input[name="appref1"]'],
+        appId,
+      )) ||
       (await fillByLabel(page, /Web file Number/i, appId)) ||
       (await fillByPlaceholder(page, /Web file|file number/i, appId));
     if (!filled) {
       throw new Error("Passtrack form not found — page may have changed or blocked the visit.");
     }
-    const captcha = await solveCaptcha(page);
+    const captcha = await solveCaptcha(page, ["#captcha", 'img[src="captcha.php"]', 'img[src*="captcha"]']);
     if (!captcha) continue;
     const captchaFilled =
+      (await fillByCss(page, ["#captcha-form", 'input[name="captcha"]'], captcha)) ||
       (await fillByLabel(page, /code|captcha/i, captcha)) ||
       (await fillByPlaceholder(page, /code|captcha/i, captcha));
     if (!captchaFilled) continue;
