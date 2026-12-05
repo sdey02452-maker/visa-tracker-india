@@ -14,12 +14,10 @@ History,
 ImageDown,
 LoaderCircle,
 Lock,
-Moon,
 Printer,
 ScanLine,
 ScanSearch,
 Search,
-Sun,
 Truck,
 X,
 } from "lucide-react";
@@ -115,19 +113,14 @@ function shownDelivery(app: Application): string {
    the panel is never cut off, and the panel opens on page load
    when saved entries exist (and re-opens on field focus/click or
    the Recent toggle), closing on selection, outside click,
-   Escape, or its own close button. The theme choice is also kept
-   in the browser as a display preference. */
+   Escape, or its own close button. LIGHT-ONLY (user instruction,
+   2026-12-05: "dark mode delete kore dio, only light thakbo"):
+   dark mode is removed — the site is always light, and any theme
+   choice saved in the browser before this change is ignored and
+   cleared, so a returning visitor can never land back in dark. */
 const THEME_KEY = "visa-tracker-india:theme";
 const RECENT_KEY = "visa-tracker-india:recent-searches";
 const RECENT_COOKIE = "vtindia_recent";
-type ThemeMode = "dark" | "light";
-function readTheme(): ThemeMode {
-  try {
-    return window.localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
-  } catch {
-    return "dark";
-  }
-}
 type CredentialPair = { appId: string; passportNo: string };
 type RecentSearch = { appId: string; passportNo: string; applicantName: string };
 
@@ -264,13 +257,9 @@ function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
 }
 
-/* Save status image (user instruction, 2026-12-05, revised the same
-   day + theme-follow update, 2026-12-05: "download ta ami jodi dark
-   mode e thaki tobe dark ar light mode e thakle jeno light mode
-   hoye hoy"): the downloaded PNG is drawn in THIS site's own style
-   and FOLLOWS THE CURRENT THEME at download time — dark mode gives
-   the pure-black dark emerald image (near-black cards, soft
-   off-white text, mint + gold), light mode gives the matching
+/* Save status image (user instruction, 2026-12-05; LIGHT-ONLY
+   update, 2026-12-05: dark mode removed, only light stays): the
+   downloaded PNG is drawn in THIS site's own style, always the
    light image (muted grey-green ground, off-white cards, deep
    emerald text, same emerald + gold accents, readable on light) —
    never the blue visabd report design and never any visabd
@@ -329,14 +318,10 @@ function cleanStatusSentence(raw: string): { prefix: string; status: string } {
   return { prefix: "Your visa is ", status: core };
 }
 
-function saveStatusImage(app: Application, theme: ThemeMode) {
-  // Theme is read at download time: the live <html data-theme>
-  // value wins (it is what the user actually sees on screen),
-  // falling back to the caller's current `theme` state — dark
-  // mode downloads the dark image, light mode the light one.
-  const domTheme = document.documentElement.dataset.theme;
-  const effectiveTheme: ThemeMode = domTheme === "light" || domTheme === "dark" ? domTheme : theme;
-  const isLight = effectiveTheme === "light";
+function saveStatusImage(app: Application) {
+  // LIGHT-ONLY (user instruction, 2026-12-05): dark mode is removed,
+  // so the downloaded PNG is always the light image.
+  const isLight = true;
   const W = 1800;
   const H = 1180;
   const canvas = document.createElement("canvas");
@@ -345,12 +330,11 @@ function saveStatusImage(app: Application, theme: ThemeMode) {
   const c = canvas.getContext("2d");
   if (!c) return;
 
-  // Palette — the tracker page's own tokens from theme.css, picked
-  // for the CURRENT theme so the PNG matches what is on screen:
-  // dark = pure-black ground, near-black cards, soft off-white text;
-  // light = muted grey-green ground (#d8e4d9 → #c9d8ca), off-white
-  // cards (#edf2ed / #e0e8e0 / #d4e0d4), deep text (#1d2b21), with
-  // the same emerald + gold accents darkened for light readability.
+  // Palette — the tracker page's own light tokens from theme.css, so
+  // the PNG matches what is on screen: muted grey-green ground
+  // (#d8e4d9 → #c9d8ca), off-white cards (#edf2ed / #e0e8e0 /
+  // #d4e0d4), deep text (#1d2b21), with the same emerald + gold
+  // accents darkened for light readability.
   const BG = isLight ? "#d8e4d9" : "#000000";
   const BG_DEEP = isLight ? "#c9d8ca" : "#000000";
   const SURFACE = isLight ? "#edf2ed" : "#0a0a0a";
@@ -440,8 +424,7 @@ function saveStatusImage(app: Application, theme: ThemeMode) {
   const M = 64;
   const innerW = W - M * 2;
 
-  // ---- Page ground: theme ground (pure black in dark, muted
-  // grey-green in light) with a soft top glow ----
+  // ---- Page ground: light ground (muted grey-green) with a soft top glow ----
   c.beginPath(); c.roundRect(0, 0, W, H, 30); c.clip();
   const bgGrad = c.createLinearGradient(0, 0, 0, H);
   bgGrad.addColorStop(0, BG);
@@ -964,12 +947,6 @@ function GlobeIcon() {
 function LockIcon() {
   return <Lock size={16} strokeWidth={2} aria-hidden="true" />;
 }
-function SunIcon() {
-  return <Sun size={16} strokeWidth={2.1} aria-hidden="true" />;
-}
-function MoonIcon() {
-  return <Moon size={16} strokeWidth={2.1} aria-hidden="true" />;
-}
 function Spinner({ size = 15 }: { size?: number }) {
   return <LoaderCircle className="animate-spin-slow" size={size} strokeWidth={2.6} aria-hidden="true" />;
 }
@@ -1013,16 +990,19 @@ export function App() {
   const [showPassport, setShowPassport] = useState(false);
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [theme, setTheme] = useState<ThemeMode>(() => readTheme());
+  /* LIGHT-ONLY (user instruction, 2026-12-05): no theme state, no
+     toggle — the site is always light. Any theme choice saved in
+     the browser before this change is cleared, so a returning
+     visitor can never land back in dark mode. */
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
+    document.documentElement.dataset.theme = "light";
+    document.documentElement.style.colorScheme = "light";
     try {
-      window.localStorage.setItem(THEME_KEY, theme);
+      window.localStorage.removeItem(THEME_KEY);
     } catch {
-      /* storage unavailable — theme still applies for this visit */
+      /* storage unavailable — nothing to clear */
     }
-  }, [theme]);
+  }, []);
   const [resultId, setResultId] = useState<number | null>(null);
   const [checking, setChecking] = useState<null | { appId: string; passportNo: string; step: number; phase: "sequence" | "waiting" | "done" }>(null);
   const [activeCheckId, setActiveCheckId] = useState<number | null>(null);
@@ -1409,7 +1389,7 @@ export function App() {
       <div aria-hidden="true" className="dot-texture pointer-events-none absolute inset-0" />
       <div aria-hidden="true" className="aurora pointer-events-none absolute inset-0" />
       <div aria-hidden="true" className="grain pointer-events-none absolute inset-0" />
-      <div aria-hidden="true" style={{ backgroundColor: theme === "light" ? "#d8e4d9" : "#000000", height: "env(safe-area-inset-top)" }} />
+      <div aria-hidden="true" style={{ backgroundColor: "#d8e4d9", height: "env(safe-area-inset-top)" }} />
 
       <main className="relative mx-auto flex w-full max-w-[880px] flex-col items-center px-3 pb-12 pt-6 sm:px-5 sm:pt-10">
         {/* ===== Page 1 — the tracker form card (Slot Hunter admin style).
@@ -1420,7 +1400,8 @@ export function App() {
             {/* Header (user instruction, 2026-12-05): the header shows
                 ONLY the words "Indian Visa Tracker" — no subtitle, no
                 portal bar, no other header text. The logo mark and the
-                theme toggle / Online controls stay, as controls. */}
+                Online control stay, as controls. (Light-only update:
+                the dark/light toggle was removed.) */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <ChakraEmblem />
@@ -1429,9 +1410,6 @@ export function App() {
                 </h1>
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => setTheme((v) => (v === "dark" ? "light" : "dark"))} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={theme === "light"} className="btn-dark ripple-host inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold transition hover:-translate-y-0.5 active:scale-95">
-                  {theme === "dark" ? <SunIcon /> : <MoonIcon />} {theme === "dark" ? "Light" : "Dark"}
-                </button>
                 <span className="inline-flex min-h-9 cursor-default items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-[13px] font-bold text-[var(--accent-bright)] shadow-[0_0_12px_-6px_rgba(56,176,106,0.35)] transition hover:shadow-[0_0_16px_-4px_rgba(56,176,106,0.45)]">
                   <span className="animate-pulse-ring h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
                   Online
@@ -1964,7 +1942,7 @@ export function App() {
                   drawn in the same own style. */}
               <button
                 type="button"
-                onClick={() => saveStatusImage(resultApp, theme)}
+                onClick={() => saveStatusImage(resultApp)}
                 className="btn-premium ripple-host group relative mt-5 flex min-h-[56px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-full bg-[linear-gradient(100deg,#6bc79b_0%,#47a574_42%,#2f8a55_78%,#d0a94e_130%)] px-5 py-3.5 text-[16px] font-black tracking-wide text-[#02120b] transition duration-300 hover:-translate-y-[2px] hover:brightness-105 active:translate-y-0 active:scale-[0.97]"
               >
                 <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-1/3 z-[1] w-1/4 -skew-x-[20deg] bg-white/35 blur-md transition-transform duration-700 ease-out group-hover:translate-x-[560%]" />
