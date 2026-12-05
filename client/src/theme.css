@@ -1,0 +1,377 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800;9..40,900&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&display=swap');
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+}
+
+/* Slot Hunter style layout with a pure-black dark mode (user
+   instruction, 2026-12-05): the dark theme is based on pure black
+   #000000 with near-black cards. A light mode is added alongside
+   it: the header Light/Dark toggle sets data-theme on <html> and
+   the choice is saved in the visitor's browser. Generous rounded
+   corners (24px cards, pill buttons/inputs) hold in both modes.
+   DIMMED PASS (user instruction, 2026-12-05: "brightness komao,
+   chokhe lage"): BOTH themes were made much softer — the earlier
+   neon mint (#2dff8f / #17c964) and pure-white text hurt the eyes.
+   Text is now a soft off-white, accents are a muted sage-emerald,
+   glows and focus halos are turned well down, and light mode sits
+   on a dim grey-green ground with off-white cards instead of
+   bright white. Contrast is lowered everywhere while every label
+   stays clearly readable.
+   BRIGHTNESS BUMP (user instruction, 2026-12-05: "ar ektu baraw
+   brightness beshi kome gache"): the dimmed pass went too far, so
+   both themes were lifted one step back up — brighter text, dim
+   text, surfaces, borders and accents in dark mode, and a lighter
+   ground/cards with a slightly stronger emerald in light mode —
+   still well below the old neon levels. */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-deep: #000000;
+  --surface: #0a0a0a;
+  --surface-alt: #0f0f0f;
+  --surface-raised: #171717;
+  --text: #dde3dd;
+  --dim: #9aa39a;
+  --dim-2: #747b74;
+  --border: #242424;
+  --border-strong: #333333;
+  --accent: #38b06a;
+  --accent-bright: #7cc894;
+  --accent-hover: #46bd76;
+  --accent-deep: #2a8a55;
+  --accent-soft: #0c2818;
+  --accent-border: #255c3d;
+  --blue: #38b06a;
+  --blue-deep: #2a8a55;
+  --blue-hover: #46bd76;
+  --blue-soft: #0c2818;
+  --blue-border: #255c3d;
+  --gold: #d0a94e;
+  --gold-bright: #e8c97a;
+  --gold-soft: rgba(208,169,78,0.12);
+  --gold-border: rgba(208,169,78,0.45);
+  --gold-text: #ddc68c;
+  --danger: #e08a8a;
+  --danger-text: #eab2b2;
+  --radius: 20px;
+  --input-bg: #090909;
+  --input-bg-hover: #0e0e0e;
+  --input-bg-focus: #0b0b0b;
+  --input-placeholder: #6d726d;
+  --input-shadow: inset 0 2px 10px rgba(0,0,0,0.55);
+  --input-focus-shadow: 0 0 0 1px rgba(124,200,148,0.22), 0 0 16px -6px rgba(56,176,106,0.35);
+  --focus-ring: rgba(56,176,106,0.2);
+  /* Secondary buttons in dark mode: dark fill with a muted emerald
+     border and soft emerald text — the same dark-button family as
+     everywhere else on the page, kept clearly visible on the
+     pure-black ground, never blacked out, but dimmed with the rest
+     of the theme so it no longer glares. */
+  --btn-dark-bg: #0d1d15;
+  --btn-dark-bg-hover: #12291e;
+  --btn-dark-bg-active: #091710;
+  --btn-dark-border: #2f6647;
+  --btn-dark-border-hover: #3f8560;
+  --btn-dark-text: #7cc894;
+  --card-grad-1: #0b0b0b;
+  --card-grad-2: #030303;
+  --card-shadow: 0 30px 70px -24px rgba(0,0,0,0.95), 0 0 0 1px rgba(124,200,148,0.04), 0 0 44px -30px rgba(56,176,106,0.22), inset 0 1px 0 rgba(255,255,255,0.04);
+  --modal-shadow: 0 40px 80px -20px rgba(0,0,0,0.95);
+  --hover-lift-bg: #0e0e0e;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+/* Light mode — DIMMED (user instruction, 2026-12-05): the old
+   bright mint-white ground and pure-white cards hurt the eyes, so
+   light mode now sits on a muted grey-green ground with soft
+   off-white (never pure white) cards and inputs, gentler emerald
+   accents and lower contrast, while text stays deep enough to
+   read easily. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #d8e4d9;
+  --bg-deep: #c9d8ca;
+  --surface: #edf2ed;
+  --surface-alt: #e0e8e0;
+  --surface-raised: #d4e0d4;
+  --text: #1d2b21;
+  --dim: #5c6d60;
+  --dim-2: #7c8c80;
+  --border: #bccbbd;
+  --border-strong: #9db3a0;
+  --accent: #2f8a55;
+  --accent-bright: #2a7a4a;
+  --accent-hover: #37965e;
+  --accent-deep: #2a7a4a;
+  --accent-soft: #d8e7d8;
+  --accent-border: #92bfa0;
+  --blue: #2f8a55;
+  --blue-deep: #2a7a4a;
+  --blue-hover: #37965e;
+  --blue-soft: #d8e7d8;
+  --blue-border: #92bfa0;
+  --gold: #9c7414;
+  --gold-bright: #b8891a;
+  --gold-soft: rgba(156,116,20,0.10);
+  --gold-border: rgba(156,116,20,0.38);
+  --gold-text: #75590d;
+  --danger: #b23a30;
+  --danger-text: #a02c23;
+  --input-bg: #e8efe8;
+  --input-bg-hover: #eff5ef;
+  --input-bg-focus: #f2f7f2;
+  --input-placeholder: #7e9081;
+  --input-shadow: inset 0 1px 4px rgba(10,60,35,0.08);
+  --input-focus-shadow: 0 0 0 1px rgba(47,138,85,0.32), 0 0 16px -6px rgba(47,138,85,0.32);
+  --focus-ring: rgba(47,138,85,0.18);
+  --btn-dark-bg: #edf2ed;
+  --btn-dark-bg-hover: #e0eadf;
+  --btn-dark-bg-active: #d2e0d2;
+  --btn-dark-border: #a9c6ae;
+  --btn-dark-border-hover: #6aa37a;
+  --btn-dark-text: #2a7a4a;
+  --card-grad-1: #f0f4f0;
+  --card-grad-2: #e4ece4;
+  --card-shadow: 0 24px 50px -22px rgba(10,60,35,0.3), 0 0 0 1px rgba(47,138,85,0.07), inset 0 1px 0 rgba(255,255,255,0.5);
+  --modal-shadow: 0 32px 64px -20px rgba(10,60,35,0.4);
+  --hover-lift-bg: #dbe5db;
+}
+
+@layer base {
+  /* Rounded shapes (user instruction, 2026-12-05: "square na rakhe
+     round shape er koro"): generous soft corners everywhere — large
+     rounded cards (24px), fully rounded pill buttons and inputs.
+     Tailwind rounded-full / rounded-[16-24px] classes in App.tsx carry
+     the per-element size; this base keeps native elements pill-shaped. */
+  button, input, select, textarea { border-radius: 999px; }
+  html { transition: background-color .35s ease, color .35s ease; }
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+  body { font-family: var(--font-sans); background: var(--bg); color: var(--text); }
+  ::selection { background: rgba(56,176,106,.3); color: #eef2ee; }
+  /* Premium interaction base — every button/link feels alive */
+  button, a, [role="button"] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .18s cubic-bezier(.22,.9,.3,1.4), box-shadow .25s ease, border-color .2s ease, background-color .2s ease, color .2s ease, filter .2s ease;
+  }
+  button:not(:disabled):hover, a:hover, [role="button"]:hover {
+    transform: translateY(-1px);
+  }
+  button:not(:disabled):active, a:active, [role="button"]:active {
+    transform: translateY(0) scale(.965);
+    transition-duration: .08s;
+  }
+  button:focus-visible, a:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring), 0 0 14px rgba(56,176,106,.18);
+  }
+  input { transition: border-color .2s ease, box-shadow .25s ease, background-color .2s ease, transform .2s ease; }
+  input:hover { box-shadow: 0 0 0 1px rgba(124,200,148,.08), 0 8px 24px -12px rgba(0,0,0,.35); }
+}
+
+/* Page backdrop + dot texture — recoloured per theme */
+.page-bg {
+  background:
+    radial-gradient(900px 420px at 50% -120px, rgba(56,176,106,0.045), transparent 65%),
+    radial-gradient(700px 500px at 85% 110%, rgba(56,176,106,0.03), transparent 60%),
+    linear-gradient(180deg, var(--bg), var(--bg-deep));
+}
+:root[data-theme="light"] .page-bg {
+  background:
+    radial-gradient(900px 420px at 50% -120px, rgba(47,138,85,0.07), transparent 65%),
+    radial-gradient(700px 500px at 85% 110%, rgba(47,138,85,0.045), transparent 60%),
+    linear-gradient(180deg, var(--bg), var(--bg-deep));
+}
+.dot-texture {
+  opacity: 0.16;
+  background-image: radial-gradient(rgba(124,200,148,0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+:root[data-theme="light"] .dot-texture {
+  opacity: 0.25;
+  background-image: radial-gradient(rgba(42,122,74,0.07) 1px, transparent 1px);
+}
+.modal-backdrop { background: rgba(0,0,0,0.7); }
+:root[data-theme="light"] .modal-backdrop { background: rgba(9,32,18,0.45); }
+
+/* Ripple ink injected on click (JS in App.tsx) */
+.ripple-host { position: relative !important; overflow: hidden !important; isolation: isolate; }
+/* Absolutely-positioned buttons keep their positioning when the
+   ripple class lands on them (user report, 2026-12-05: "eigular
+   kotha bolchi box er vitor ei jeno thake" — the eye toggles were
+   circled sitting BELOW/outside the input boxes). Root cause: the
+   generic .ripple-host rule above forces position:relative
+   !important, so the moment an eye toggle was clicked, the ripple
+   JS added .ripple-host and the button dropped out of the field
+   into the flow below it, on the left. Two classes beat one, so
+   any .absolute ripple host stays absolute. */
+.ripple-host.absolute { position: absolute !important; }
+/* Field eye toggles (Application ID / Passport Number show-hide):
+   pinned INSIDE the pill input, right side, vertically centred —
+   like a normal password-field eye. Position, right offset and
+   centring are !important / dedicated properties here so neither
+   the ripple class, nor the base button hover/active transform,
+   nor any later utility change can push the button below the box
+   or make it take up layout space (it is out of flow, so the hint
+   text and progress bar under the field never move). Centring
+   uses the standalone `translate` property (same mechanism as
+   Tailwind's -translate-y-1/2), which composes with — rather than
+   being overwritten by — the hover/active `transform` effects. */
+.field-eye-toggle {
+  position: absolute !important;
+  right: 0.5rem !important;
+  top: 50% !important;
+  translate: 0 -50%;
+  z-index: 20;
+  flex-shrink: 0;
+  margin: 0 !important;
+}
+.ripple-ink {
+  position: absolute; z-index: 0; border-radius: 9999px; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.32) 0%, rgba(124,200,148,.28) 35%, transparent 68%);
+  transform: scale(0); opacity: .7; animation: ripple-pop .65s ease-out forwards;
+}
+:root[data-theme="light"] .ripple-ink {
+  background: radial-gradient(circle, rgba(47,138,85,.22) 0%, rgba(124,200,148,.18) 35%, transparent 68%);
+}
+/* Secondary button — the dark-button family: in dark mode a very
+   dark green-black fill, a thin muted emerald border and soft
+   emerald text (the --btn-dark-text token), clearly visible on
+   pure black; in light mode the same family uses an off-white
+   fill with a muted emerald border and deep emerald text. The
+   main Check Status button is the muted-mint .btn-premium,
+   identical in both modes. All dimmed in the 2026-12-05 pass. */
+.btn-dark {
+  background: var(--btn-dark-bg) !important;
+  border: 1px solid var(--btn-dark-border) !important;
+  color: var(--btn-dark-text) !important;
+  box-shadow: 0 10px 22px -12px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05) !important;
+}
+.btn-dark:hover:not(:disabled) {
+  background: var(--btn-dark-bg-hover) !important;
+  border-color: var(--btn-dark-border-hover) !important;
+  color: var(--btn-dark-text) !important;
+  box-shadow: 0 14px 28px -12px rgba(0,0,0,.4), 0 0 14px -6px rgba(56,176,106,.3) !important;
+}
+.btn-dark:active:not(:disabled) {
+  background: var(--btn-dark-bg-active) !important;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.25) !important;
+}
+.btn-premium {
+  position: relative; overflow: hidden; isolation: isolate;
+  box-shadow: 0 14px 28px -12px rgba(38,122,79,.45), 0 4px 12px -4px rgba(38,122,79,.28), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 0 rgba(0,0,0,.18) !important;
+}
+.btn-premium:hover:not(:disabled) {
+  filter: brightness(1.05);
+  box-shadow: 0 18px 34px -12px rgba(38,122,79,.55), 0 0 0 1px rgba(84,160,116,.3), 0 0 20px rgba(38,122,79,.28), inset 0 1px 0 rgba(255,255,255,.32) !important;
+}
+.btn-premium:active:not(:disabled) {
+  filter: brightness(.96);
+  box-shadow: 0 8px 18px -8px rgba(38,122,79,.45), inset 0 2px 8px rgba(0,0,0,.28) !important;
+}
+.hover-lift { transition: transform .25s cubic-bezier(.22,.9,.3,1), border-color .25s ease, box-shadow .25s ease, background-color .25s ease; }
+.hover-lift:hover {
+  transform: translateY(-3px);
+  border-color: rgba(124,200,148,.3) !important;
+  box-shadow: 0 16px 32px -14px rgba(0,0,0,.45), 0 0 0 1px rgba(56,176,106,.12), 0 0 16px -6px rgba(56,176,106,.2);
+  background-color: var(--hover-lift-bg) !important;
+}
+.premium-card {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.025), transparent 22%),
+    linear-gradient(180deg, var(--card-grad-1), var(--card-grad-2)) !important;
+  box-shadow: var(--card-shadow) !important;
+}
+.premium-card {
+  border-radius: 24px !important;
+  overflow: hidden;
+  box-shadow: var(--card-shadow), 0 0 0 1px rgba(124,200,148,0.06), inset 0 1px 0 rgba(255,255,255,0.05) !important;
+}
+/* Form card variant: the Recent Searches overlay dropdown hangs
+   below the Application ID field and floats over the fields under
+   it, so this card must NOT clip it — overflow visible, with the
+   hairline bar given the card's own top corners so it still
+   follows the 24px curve without the clipping. */
+.premium-card.allow-overlay { overflow: visible !important; }
+.premium-card.allow-overlay::before { border-radius: 24px 24px 0 0; }
+.premium-card::before {
+  content: ""; display: block; height: 3px;
+  background: linear-gradient(90deg, transparent, #2a8a55 12%, #7cc894 38%, #d0a94e 62%, #2a8a55 88%, transparent);
+  opacity: .9;
+}
+.font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+.text-grad-visa { background: linear-gradient(100deg, #eef2ee 0%, #7cc894 55%, #d0a94e 110%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gold-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--gold-border), transparent); }
+.glass-strip { background: color-mix(in srgb, var(--surface-alt) 72%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.aurora { background: radial-gradient(600px 300px at 20% 0%, rgba(56,176,106,0.10), transparent 60%), radial-gradient(500px 260px at 85% 10%, rgba(208,169,78,0.07), transparent 60%), radial-gradient(700px 400px at 50% 110%, rgba(56,176,106,0.06), transparent 65%); }
+.grain { opacity: .05; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E"); }
+@keyframes shimmer-bar { 0% { transform: translateX(-100%);} 100% { transform: translateX(250%);} }
+.step-shimmer { position: relative; overflow: hidden; }
+.step-shimmer::after { content:""; position:absolute; inset:0; background: linear-gradient(100deg, transparent 30%, rgba(124,200,148,0.10) 50%, transparent 70%); animation: shimmer-bar 1.8s ease-in-out infinite; pointer-events:none; }
+.stagger > * { animation: rise-in .55s cubic-bezier(.22,.9,.3,1) both; }
+.stagger > *:nth-child(2){ animation-delay:.07s } .stagger > *:nth-child(3){ animation-delay:.14s } .stagger > *:nth-child(4){ animation-delay:.21s }
+@media (prefers-reduced-motion: reduce){ .step-shimmer::after{ animation:none } .stagger > *{ animation:none } }
+/* Cursor glow — small and subtle (user instruction, 2026-12-05): a
+   tight soft emerald halo right around the cursor only, ~180px across,
+   low opacity, in both dark and light mode. */
+.cursor-glow {
+  position: fixed; left: 0; top: 0; width: 180px; height: 180px; margin: -90px 0 0 -90px;
+  border-radius: 9999px; pointer-events: none; z-index: 1; opacity: 0;
+  background: radial-gradient(circle, rgba(124,200,148,.05) 0%, rgba(56,176,106,.022) 42%, transparent 68%);
+  filter: blur(3px); will-change: transform, opacity; transition: opacity .45s ease;
+}
+:root[data-theme="light"] .cursor-glow {
+  background: radial-gradient(circle, rgba(47,138,85,.05) 0%, rgba(47,138,85,.02) 42%, transparent 68%);
+}
+@media (hover: none), (prefers-reduced-motion: reduce) { .cursor-glow { display: none; } }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes step-fill { from { width: 4%; } to { width: 100%; } }
+@keyframes slide-indeterminate { 0% { transform: translateX(-110%); } 100% { transform: translateX(320%); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ripple-pop { from { transform: scale(0); opacity: .95; } to { transform: scale(1); opacity: 0; } }
+@keyframes shimmer-x { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(620%) skewX(-18deg); } }
+@keyframes glow-drift { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(99, 181, 127, 0.32); } 70% { box-shadow: 0 0 0 7px rgba(99, 181, 127, 0); } 100% { box-shadow: 0 0 0 0 rgba(99, 181, 127, 0); } }
+@keyframes node-pulse { 0% { box-shadow: 0 0 0 0 rgba(47, 158, 95, 0.26); } 70% { box-shadow: 0 0 0 9px rgba(47, 158, 95, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 158, 95, 0); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.animate-pulse-ring { animation: pulse-ring 1.8s ease-out infinite; }
+.animate-node-pulse { animation: node-pulse 1.4s ease-out infinite; }
+.animate-rise-in { animation: rise-in 0.55s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+.animate-spin-slow { animation: spin 1s linear infinite; }
+.animate-step-fill { animation-name: step-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
+.animate-indeterminate { animation: slide-indeterminate 1.1s ease-in-out infinite; }
+.animate-fade-up { animation: fade-up 0.45s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+.animate-pop-in { animation: pop-in 0.28s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+.animate-drop-in { animation: drop-in 0.18s ease-out both; }
+.animate-fade-in { animation: fade-in 0.2s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-step-fill, .animate-indeterminate, .animate-fade-up, .animate-pop-in, .animate-drop-in, .animate-fade-in { animation: none; }
+  .animate-step-fill { width: 100%; }
+}
