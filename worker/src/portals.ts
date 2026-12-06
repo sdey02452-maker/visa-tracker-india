@@ -50,7 +50,7 @@
  *  placeholder as a fallback: if no selector matches, the attempt
  *  fails as "blocked" rather than guessing. */
 import { chromium, type Browser, type Page } from "playwright";
-import { ocrCaptcha } from "./ocr.js";
+import { ocrCaptcha, type OcrOptions } from "./ocr.js";
 /** Result posted back to /api/save-portal-result. Mirrors
  *  server/src/types.ts PortalResult (kept as a local copy so the
  *  worker compiles standalone, without the server tree). */
@@ -84,7 +84,9 @@ const VISA_INDEX_URL = "https://indianvisaonline.gov.in/visa/index.html";
 const VISA_URL = "https://indianvisaonline.gov.in/visa/StatusEnquiry";
 const PASSTRACK_URL = "https://passtrack.net/regular_passport.php";
 const MAX_ATTEMPTS = 3;
-const NAV_TIMEOUT = 60_000;
+// The Visa portal is slow (and the Render free tier cold-starts):
+// 60s timed out on a live run, so allow 90s per navigation.
+const NAV_TIMEOUT = 90_000;
 
 const KNOWN_STATUSES = [
   "Granted but Not-Printed",
@@ -169,14 +171,20 @@ export function parsePasstrack(text: string): {
 
 /** OCR the captcha image. Tries the given image selectors first
  *  (the portals' captcha <img> ids), then any non-logo image.
- *  Returns "" when nothing readable is found. */
-async function solveCaptcha(page: Page, selectors: string[] = []): Promise<string> {
+ *  `ocrOpts` carries the portal's expected captcha length — the
+ *  Visa captcha is always 6 chars, Passtrack's is 5-8. Returns ""
+ *  when nothing readable is found. */
+async function solveCaptcha(
+  page: Page,
+  selectors: string[] = [],
+  ocrOpts: OcrOptions = {},
+): Promise<string> {
   for (const selector of selectors) {
     const img = page.locator(selector).first();
     if ((await img.count()) === 0) continue;
     const shot = await img.screenshot().catch(() => null);
     if (!shot) continue;
-    const text = await ocrCaptcha(shot);
+    const text = await ocrCaptcha(shot, ocrOpts);
     if (text) return text;
   }
   // Generic fallback: first image that is not a logo/banner.
@@ -186,7 +194,7 @@ async function solveCaptcha(page: Page, selectors: string[] = []): Promise<strin
     .first();
   const box = await img.screenshot().catch(() => null);
   if (!box) return "";
-  return ocrCaptcha(box);
+  return ocrCaptcha(box, ocrOpts);
 }
 
 async function fillByLabel(
@@ -276,7 +284,11 @@ async function fetchVisa(
     if (!filledId || !filledPass) {
       throw new Error("Visa portal form not found — page may have changed or blocked the visit.");
     }
-    const captcha = await solveCaptcha(page, ["#capt", 'img[src="captcha"]', 'img[src*="captcha"]']);
+    const captcha = await solveCaptcha(
+      page,
+      ["#capt", 'img[src="captcha"]', 'img[src*="captcha"]'],
+      { expectedLength: 6 },
+    );
     if (!captcha) continue; // unreadable captcha — reload for a fresh one
     const captchaFilled =
       (await fillByCss(page, ["#captcha", 'input[name="captcha"]'], captcha)) ||
@@ -321,7 +333,11 @@ async function fetchPasstrack(
     if (!filled) {
       throw new Error("Passtrack form not found — page may have changed or blocked the visit.");
     }
-    const captcha = await solveCaptcha(page, ["#captcha", 'img[src="captcha.php"]', 'img[src*="captcha"]']);
+    const captcha = await solveCaptcha(
+      page,
+      ["#captcha", 'img[src="captcha.php"]', 'img[src*="captcha"]'],
+      { minLength: 5, maxLength: 8 },
+    );
     if (!captcha) continue;
     const captchaFilled =
       (await fillByCss(page, ["#captcha-form", 'input[name="captcha"]'], captcha)) ||
