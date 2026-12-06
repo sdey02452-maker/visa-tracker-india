@@ -85,6 +85,19 @@ attributes — fields are found by id/name (`#application_id`,
 `#passport_no`, `#captcha`, `input[name="appref1"]`,
 `#captcha-form`, `img#capt`, `img#captcha`). See `worker/src/portals.ts`.
 
+Captcha OCR (verified on real portal captchas, 2026-12-06):
+both captchas are lowercase alphanumeric (Visa: exactly 6 chars;
+Passtrack: 5-8) and case is preserved. The Visa captcha is solved
+by glyph template matching (`worker/src/template-ocr.ts`,
+`captcha-templates.ts`) — 15/16 exact on fresh samples. The
+Passtrack captcha (green/blue/red cursive) is solved by Tesseract
+with cleanup + per-position voting across variants — 2/16 exact
+per attempt, so ~1 in 3 checks gets the Passtrack name/delivery
+over 3 attempts, while the Visa status lands nearly every time.
+Tesseract's traineddata is bundled in `worker/tessdata/` (no CDN
+download at runtime); `sharp` decodes screenshots. Navigation
+timeout is 90s (the Visa portal is slow). See `worker/README.md`.
+
 Free-tier note: Render's free service sleeps after 15 min idle —
 the first check after sleep takes ~1 min to wake. Fly.io keeps a
 small machine running instead.
